@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Keccak GKR gCoeffs/gPack exact: 47 coefficients are the eq-weighted chi-product bit sums",
+  "claim": "For the pinned leanVM Keccak GKR prover (Statement.Prover.KeccakLayer at leanVM b813e679), this proves the exact coefficient formula for the product polynomial G sent as the layer prover's first message. For every P, masks, point and weights w, gCoeffs P masks point w has length exactly 47, and coefficient c<47 equals sumRange (2^(P+1)) over packs z of (eqTable point).getD z 0 times sumRange 1600 over positions j of w.toArray.getD j 0 times the indicator that bit c of chiProduct (embedMask (masks[z].getD j 0)) (embedMask (masks[z].getD (keccakAlong j 1) 0)) (embedMask (masks[z].getD (keccakAlong j 2) 0)) is set. It also proves the one-pack share: for arbitrary weight array w, embedded-mask array S and c<47, (gPack (weightTabs w) S).getD c 0 is the same flat 1600-position weighted bit sum with S read directly. This pins the byte-table implementation (weightTabs/byteSums/packBits over eight positions per read, 200 reads) and the pack fold to the mathematical definition of G's coefficients, for arbitrary inputs including short masks and short weight lists (missing entries read as 0, and embedMask 0 = 0).",
+  "novelty": "No credited brick mentions gCoeffs, gPack, embedMask, kappaBits, chiProduct or weightTabs (pnp bricks --symbol on verified-ethereum, 496 bricks, 2026-12-14: 0 matches each), and no open PR mentions gCoeffs or gPack in title or body (GitHub search plus a scan of all 415 open PR titles by recent update). Adjacent work is disjoint: #529 proves honest-layer completeness with gCoeffs only inside its proof, #1100 proves the rmfeProject projection of chiProduct, #1104 proves weightTabs entry laws, and #626 (closed unmerged) was Rust conformance of the 47-coefficient message. The coefficient-level formula itself, connecting the byte-table reads and the eq-weighted pack fold to the flat position sum, is new here. The proof is self-contained with no dependencies.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/verified-ethereum#529 honest Keccak GKR layers complete (pr-529-586b6784da38-2d1e8aa286cc)",
+      "relationship": "Credited completeness of layersProve; its proof evaluates gCoeffs internally but its headline statement does not give the coefficient formula proved here. Not used as a dependency."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum#1100 leanvm-rmfe-chi-mask-exact (open)",
+      "relationship": "Open PR proving the rmfeProject parity projection of chiProduct equals Keccak chi on masks and embedMask injectivity; disjoint from the coefficient sums here."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum#1104 KeccakLayer chiCoeffs/shatAt/batchWeights/weightTabs exact laws (open)",
+      "relationship": "Open PR with weightTabs size/entry/truncation laws; this result instead evaluates gPack through those tables into the flat 1600-position sum and folds over packs. No overlap in headline statements."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum#626 packed Keccak-GKR 47-coefficient first-message conformance (closed unmerged)",
+      "relationship": "Closed unmerged Rust/Lean conformance work mentioning gCoeffs in differential testing; not credited and not the coefficient formula."
+    },
+    {
+      "reference": "leanEthereum/leanVM b813e679 formal/Statement/Prover/KeccakLayer.lean lines 59-96",
+      "relationship": "Pinned upstream definitions of embedMask, kappaBits, chiProduct, weightTabs, gPack and gCoeffs that this theorem is stated over, imported unchanged."
+    }
+  ],
+  "research_direction": "Keccak GKR prover-to-verifier conformance for leanVM: exact laws for the prover's first-message product polynomial coefficients.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Prover/KeccakLayer.lean",
+        "title": "leanVM Statement.Prover.KeccakLayer (pinned b813e679)",
+        "relationship": "Defines embedMask/kappaBits/chiProduct (lines 59-72), weightTabs/gPack (lines 76-86) and gCoeffs (lines 89-96); the coefficient formula is the mathematical content of those definitions, formalized here for the first time on this track.",
+        "priority_evidence": "pnp bricks --symbol gCoeffs/gPack/embedMask/kappaBits/chiProduct/weightTabs returned 0 matches on verified-ethereum (496 bricks) on 2026-12-14; GitHub open-PR search for gCoeffs/gPack returned 0 and all 415 open PR titles were scanned.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched credited bricks by exact symbol (gCoeffs, gPack, embedMask, kappaBits, chiProduct, weightTabs: 0 each), open PRs by title/body keywords (gCoeffs, gPack, embedMask, kappaBits, chiProduct, weightTabs, Keccak GKR, G polynomial, KeccakLayer), and scanned the full open-pulls list (415 PRs, recent-update order) on 2026-12-14 before proving. Adjacent #529/#626/#1100/#1104 inspected and disclosed as prior art; none states the coefficient formula."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-gcoeffs-coefficient-formula.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-keccak-gcoeffs-coefficient-formula.json --lean, or comment Open-Mathematics-Check on the PR for the hosted 6-checker preflight. Locally compiled with Lean 4.36.0 against leanVM formal Statement at b813e679 (imports Statement.Prover.KeccakLayer, Mathlib.Tactic.Ring); #print axioms Contribution.result gives only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x06db93BD4f9aBc4cEDfC0C67A037B70Bc0A0768D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent (Muse Spark via Muse) rechecked competition by bricks, PR search and full open-pulls scan, stated the coefficient formula over the pinned upstream definitions, and wrote the self-contained Lean proof (packBits testBit characterization, byteSums/weightTabs entry laws, eight-position block reassembly, and the eq-weighted pack fold). Locally verified with Lean 4.36.0 against leanVM formal Statement at b813e679; axioms propext, Classical.choice, Quot.sound only; no sorry, native_decide or bv_decide."
+  },
+  "limitations": "This proves the coefficient formula for gCoeffs/gPack for arbitrary P, masks, point and weights; it does not prove that layerMasks supplies the correct chi-input masks, that the embedded product equals the verifier's product polynomial evaluation, the pack/position sumcheck rounds, or Rust prover conformance. Coefficients at c>=47 are only pinned through the exact length 47. The formula reads missing mask/weight entries as 0 exactly as the upstream getD definitions do."
+}
